@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Resavor</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: black;
+            overflow-x: hidden;
+            color: white;
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+        }
+
+        /* SIDEBAR BUTTON */
+        .menu-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 2000;
+            color: #b57aff;
+            text-shadow: 0 0 10px #7a2cff;
+            user-select: none;
+        }
+
+        /* SIDEBAR PANEL */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 20px #7a2cff;
+            padding-top: 60px;
+            transition: left 0.35s ease;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar a {
+            color: #d6c4ff;
+            text-decoration: none;
+            font-size: 1.3rem;
+            padding: 10px 20px;
+            transition: 0.25s ease;
+        }
+
+        .sidebar a:hover {
+            color: white;
+            text-shadow: 0 0 12px #b57aff;
+            transform: translateX(6px);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #b57aff;
+            text-shadow: 0 0 10px #7a2cff;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            z-index: 2500;
+        }
+
+        .sidebar.open { left: 0; }
+        .overlay.show { opacity: 1; pointer-events: all; }
+
+        /* STARS */
+        .star {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            opacity: var(--initialOpacity);
+            animation: twinkle 3s ease-in-out infinite;
+            animation-delay: var(--delay);
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+        }
+
+        .stars-hidden { opacity: 0 !important; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(40,0,70,0.6), black 70%);
+        }
+
+        .title {
+            display: flex;
+            gap: 25px;
+        }
+
+        .letter {
+            font-size: 5rem;
+            font-weight: 700;
+            opacity: 0;
+            animation: flyIn 1.4s forwards;
+            animation-delay: var(--delay);
+            transform: translateX(var(--startX)) translateY(var(--startY)) scale(0.7);
+            text-shadow:
+                0 0 12px #7a2cff,
+                0 0 22px #4b0082,
+                0 0 40px #2d004d,
+                0 0 60px #000;
+            filter: drop-shadow(0 0 25px black);
+        }
+
+        @keyframes flyIn {
+            0% { opacity: 0; transform: translateX(var(--startX)) translateY(var(--startY)) scale(0.7); }
+            100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+        }
+
+        .slogan {
+            margin-top: 20px;
+            font-size: 1.6rem;
+            opacity: 0;
+            animation: fadeIn 2s forwards 2.5s;
+        }
+
+        /* ABOUT GRID */
+        .nav-grid {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(2, 200px);
+            gap: 20px;
+        }
+
+        .nav-box {
+            padding: 18px;
+            border: 1px solid rgba(122, 44, 255, 0.4);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: 0.25s ease;
+            box-shadow: 0 0 12px rgba(122, 44, 255, 0.4);
+            cursor: pointer;
+            user-select: text;
+        }
+
+        .nav-box.show { opacity: 1; transform: translateY(0); }
+
+        .nav-box:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: #b57aff;
+            box-shadow: 0 0 18px #b57aff;
+        }
+
+        /* TYPING SECTION */
+        .typing-section {
+            margin-top: 80px;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            height: 40px;
+        }
+
+        .typing-title {
+            font-size: 1.9rem;
+            letter-spacing: 2px;
+            margin: 0 auto;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 2px solid #7a2cff;
+        }
+
+        @keyframes typing { from { width: 0; } to { width: 650px; } }
+
+        /* COLUMN TITLES */
+        .columns-header {
+            width: 80%;
+            margin: 40px auto 10px auto;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .workshop-title,
+        .resonance-title {
+            font-size: 1.8rem;
+            text-shadow: 0 0 8px #7a2cff;
+        }
+
+        /* SMALL PURPLE LINES */
+        .top-lines {
+            width: 80%;
+            margin: 0 auto 20px auto;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .top-line {
+            width: 48%;
+            height: 2px;
+            background: #7a2cff;
+            border: 1px solid black;
+            box-shadow: 0 0 6px #7a2cff;
+        }
+
+        /* PRODUCT AREA */
+        .products-area {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            min-height: 650px;
+        }
+
+        .grid-wrapper {
+            width: 80%;
+            position: relative;
+        }
+
+        .vertical-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: #7a2cff;
+            border: 1px solid black;
+            box-shadow: 0 0 6px #7a2cff;
+            transform: translateX(-50%);
+        }
+
+        .grid-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .column {
+            width: 48%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* PRODUCT BOXES */
+        .item {
+            padding: 14px 20px;
+            border: 1px solid rgba(122, 44, 255, 0.3);
+            border-radius: 8px;
+            background-color: rgba(0,0,0,0);
+            opacity: 0;
+            transform: translateY(10px);
+            transition:
+                opacity 0.35s ease,
+                transform 0.35s ease,
+                background-color 0.35s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: text;
+            font-size: 1.15rem;
+        }
+
+        .item.show {
+            opacity: 1;
+            transform: translateY(0);
+            background-color: rgba(20,20,20,1);
+        }
+
+        .item:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: #b57aff;
+            box-shadow: 0 0 18px #b57aff;
+        }
+
+        .item.shine::before {
+            content: "";
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            transform: translate(-100%, -100%);
+            animation: shine 0.8s forwards;
+        }
+
+        @keyframes shine {
+            0% { transform: translate(-100%, -100%); }
+            100% { transform: translate(100%, 100%); }
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 700px) {
+            .grid-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .column {
+                width: 100%;
+            }
+
+            .typing-title {
+                font-size: 1.4rem;
+                width: 100% !important;
+            }
+
+            .menu-button {
+                font-size: 1.8rem;
+            }
+
+            .sidebar {
+                width: 80%;
+            }
+        }
+        /* MOBILE RESPONSIVE */
+@media (max-width: 700px) {
+
+    /* Sidebar wider on mobile */
+    .sidebar {
+        width: 75% !important;
+    }
+
+    /* Menu button slightly smaller */
+    .menu-button {
+        font-size: 1.6rem !important;
+        left: 15px !important;
+        top: 15px !important;
+    }
+
+    /* Hero letters smaller */
+    .letter {
+        font-size: 3rem !important;
+    }
+
+    /* Slogan smaller */
+    .slogan {
+        font-size: 1.2rem !important;
+    }
+
+    /* Typing title smaller */
+    .typing-title {
+        font-size: 1.3rem !important;
+        width: 100% !important;
+    }
+
+    /* Product grid becomes one column */
+    .grid-container {
+        flex-direction: column !important;
+        gap: 20px !important;
+    }
+
+    .column {
+        width: 100% !important;
+    }
+
+    /* Product items slightly smaller */
+    .item {
+        font-size: 1rem !important;
+        padding: 12px 16px !important;
+    }
+
+    /* Column titles stack */
+    .columns-header {
+        flex-direction: column !important;
+        gap: 10px !important;
+        text-align: center !important;
+    }
+
+    /* Purple lines stack */
+    .top-lines {
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    .top-line {
+        width: 100% !important;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR BUTTON -->
+    <div class="menu-button" onclick="openMenu()">☰</div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar" class="sidebar">
+        <div class="close-btn" onclick="closeMenu()">✕</div>
+        <a href="#">Home</a>
+        <a href="#">About Us</a>
+        <a href="#">Shop</a>
+        <a href="#">Contact</a>
+        <a href="#">Restorations</a>
+        <a href="#">Custom Orders</a>
+        <a href="#">Gallery</a>
+    </div>
+
+    <!-- OVERLAY -->
+    <div id="overlay" class="overlay" onclick="closeMenu()"></div>
+
+    <div class="hero">
+        <div class="title">
+            <span class="letter" style="--delay: 0.05s; --startX: -90px; --startY: -120px;">R</span>
+            <span class="letter" style="--delay: 0.15s; --startX: -60px; --startY: -100px;">E</span>
+            <span class="letter" style="--delay: 0.25s; --startX: -30px; --startY: -80px;">S</span>
+            <span class="letter" style="--delay: 0.35s; --startX: 0px; --startY: -110px;">A</span>
+            <span class="letter" style="--delay: 0.45s; --startX: 30px; --startY: -80px;">V</span>
+            <span class="letter" style="--delay: 0.55s; --startX: 60px; --startY: -100px;">O</span>
+            <span class="letter" style="--delay: 0.65s; --startX: 90px; --startY: -120px;">R</span>
+        </div>
+
+        <div class="slogan">Made by Hand. Lit by Imagination.</div>
+
+        <div class="nav-grid">
+            <div class="nav-box">About Us</div>
+            <div class="nav-box">Shop</div>
+            <div class="nav-box">Contact</div>
+            <div class="nav-box">Restorations</div>
+            <div class="nav-box">Custom Orders</div>
+            <div class="nav-box">Gallery</div>
+        </div>
+    </div>
+
+    <div class="typing-section">
+        <div class="typing-title">What We Make, Source &amp; Restore</div>
+    </div>
+
+    <div class="columns-header">
+        <div class="workshop-title">The Workshop</div>
+        <div class="resonance-title">Resonance Room</div>
+    </div>
+
+    <div class="top-lines">
+        <div class="top-line"></div>
+        <div class="top-line"></div>
+    </div>
+
+    <div class="products-area">
+        <div class="grid-wrapper">
+            <div class="vertical-line"></div>
+
+            <div class="grid-container">
+                <div class="column">
+                    <div class="item">Hand‑Turned Pens</div>
+                    <div class="item">Wooden Pen Stands</div>
+                    <div class="item">Watch Stands</div>
+                    <div class="item">Engraved Plaques</div>
+                    <div class="item">Custom Signs</div>
+                    <div class="item">Restored Clocks</div>
+                    <div class="item">Bookmarks</div>
+                    <div class="item">Keyrings</div>
+                </div>
+
+                <div class="column">
+                    <div class="item">Nostalgia Photo Player</div>
+                    <div class="item">Photo Frames</div>
+                    <div class="item">Acrylic Mood Boxes</div>
+                    <div class="item">LED Edge‑Lit Signs</div>
+                    <div class="item">LED Photo Lamps</div>
+                    <div class="item">T‑Shirts &amp; Hoodies</div>
+                    <div class="item">Nameplates</div>
+                    <div class="item">Custom Gift Boxes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openMenu() {
+            document.getElementById("sidebar").classList.add("open");
+            document.getElementById("overlay").classList.add("show");
+        }
+
+        function closeMenu() {
+            document.getElementById("sidebar").classList.remove("open");
+            document.getElementById("overlay").classList.remove("show");
+        }
+
+        /* STARS */
+        const stars = [];
+        for (let i = 0; i < 200; i++) {
+            let s = document.createElement("div");
+            s.className = "star";
+            s.style.top = Math.random() * 100 + "vh";
+            s.style.left = Math.random() * 100 + "vw";
+            s.style.setProperty("--initialOpacity", 0.4 + Math.random() * 0.6);
+            s.style.setProperty("--delay", Math.random() * 3 + "s");
+            document.body.appendChild(s);
+            stars.push(s);
+        }
+
+        const resavorTotalTime = 2600;
+
+        /* ABOUT GRID */
+        const nav = document.querySelectorAll(".nav-box");
+        setTimeout(() => {
+            setTimeout(() => { nav[0].classList.add("show"); nav[1].classList.add("show"); }, 0);
+            setTimeout(() => { nav[2].classList.add("show"); nav[3].classList.add("show"); }, 700);
+            setTimeout(() => { nav[4].classList.add("show"); nav[5].classList.add("show"); }, 1400);
+        }, resavorTotalTime);
+
+        /* SCROLL */
+        const scrollDelay = resavorTotalTime + 1400 + 1600;
+        let autoScrolling = true;
+
+        function smoothScrollTo(targetY, duration) {
+            const startY = window.scrollY;
+            const distance = targetY - startY;
+            const startTime = performance.now();
+
+            function anim(t) {
+                if (!autoScrolling) return;
+                const p = Math.min((t - startTime) / duration, 1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                window.scrollTo(0, startY + distance * ease);
+                if (p < 1) requestAnimationFrame(anim);
+            }
+            requestAnimationFrame(anim);
+        }
+
+        setTimeout(() => {
+            if (autoScrolling) smoothScrollTo(window.innerHeight * 1.10, 2000);
+        }, scrollDelay);
+
+        /* TYPING */
+        setTimeout(() => {
+            const sec = document.querySelector(".typing-section");
+            const title = document.querySelector(".typing-title");
+            sec.style.opacity = 1;
+            title.style.animation = "typing 3.5s steps(40) forwards";
+        }, scrollDelay + 300);
+
+        /* PRODUCTS + STAR FADE */
+        setTimeout(() => {
+            const title = document.querySelector(".typing-title");
+            title.style.borderRight = "none";
+
+            stars.forEach(s => s.classList.add("stars-hidden"));
+
+            const items = document.querySelectorAll(".item");
+            items.forEach((el, i) => {
+                setTimeout(() => {
+                    el.classList.add("show");
+                    el.classList.add("shine");
+                }, i * 250);
+            });
+        }, scrollDelay + 3900);
+    </script>
+
+</body>
+</html>
